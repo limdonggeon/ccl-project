@@ -51,8 +51,8 @@ def settings():
         p.error("SDK profile contains simulator")
     backend = "hardware" if hardware else "simulator"
     targets = (["cpu"] if not a.dpu_only else []) + ([] if a.cpu else [backend])
-    if not a.cpu and not shutil.which("dpu-upmem-dpurte-clang"):
-        p.error("UPMEM SDK not found. Activate the SDK or use --cpu.")
+    if not a.cpu and not shutil.which("make"):
+        p.error("DPU builds require make. Install make or use --cpu.")
     suites = ["check", "bench"] if mode == "all" else [mode]
     if a.case and mode == "all":
         suites = ["bench" if a.case.startswith(("random_128_", "random_256_")) else "check"]
@@ -115,9 +115,10 @@ def run(cfg, out, binary, elapsed):
     if cfg["targets"] != ["cpu"]:
         from host import host
         build_start = perf_counter()
-        subprocess.run(["dpu-upmem-dpurte-clang", "-O2", "-Wall", "-Wextra",
-                        "-DNR_TASKLETS=1", "-Icommon", "dpu/dpu.c", "-o", str(binary)],
-                       cwd=ROOT, check=True)
+        subprocess.run(
+            ["make", "dpu", f"DPU_BINARY={binary}", f"NR_TASKLETS={cfg['nr_tasklets']}"],
+            cwd=ROOT, check=True,
+        )
         elapsed["build"] = perf_counter() - build_start
     failed = False
     with (out/"results.csv").open("x", newline="") as raw, (out/"summary.csv").open("x", newline="") as stats:
