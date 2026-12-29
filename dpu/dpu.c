@@ -55,7 +55,6 @@ int main(void) {
     uint32_t h = args.height;
     uint32_t dpu_id = args.dpu_id;
     uint32_t next_lbl = 1;
-    uint32_t eq_cnt = 0;
 
     uint32_t img_stride = ALIGN8(w);
     uint32_t lbl_stride = ALIGN8(w * sizeof(uint32_t));
@@ -113,7 +112,6 @@ int main(void) {
     }
 
     args.num_labels = next_lbl - 1;
-    args.equiv_count = eq_cnt;
     mram_write(&args, (__mram_ptr void *)(mram_buf + MRAM_ARGS_OFFSET),
                ALIGN8(sizeof(args)));
     return 0;

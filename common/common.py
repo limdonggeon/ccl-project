@@ -5,7 +5,6 @@ from PIL import Image
 MAX_WIDTH = 256
 MAX_STRIP_ROWS = 256
 MAX_LABELS = (MAX_WIDTH * MAX_STRIP_ROWS) // 2 + 16
-MAX_EQUIV_PAIRS = 4096
 
 def align8(x: int) -> int:
     return (x + 7) & ~7
@@ -13,10 +12,9 @@ def align8(x: int) -> int:
 MRAM_ARGS_OFFSET = 0
 MRAM_IMG_OFFSET = 64
 MRAM_LBL_OFFSET = align8(MRAM_IMG_OFFSET + MAX_WIDTH * MAX_STRIP_ROWS * 1)
-MRAM_EQUIV_OFFSET = align8(MRAM_LBL_OFFSET + MAX_WIDTH * MAX_STRIP_ROWS * 4)
-MRAM_PARENT_OFFSET = align8(MRAM_EQUIV_OFFSET + MAX_EQUIV_PAIRS * 8)
+MRAM_PARENT_OFFSET = align8(MRAM_LBL_OFFSET + MAX_WIDTH * MAX_STRIP_ROWS * 4)
 
-ARGS_STRUCT = struct.Struct("<6I")
+ARGS_STRUCT = struct.Struct("<4I")
 
 def make_global_label(dpu_id: int, local_label: int) -> int:
     return (dpu_id << 20) | (local_label & 0x000FFFFF)

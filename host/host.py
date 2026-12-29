@@ -42,7 +42,7 @@ def main():
             if sh > MAX_STRIP_ROWS:
                 raise ValueError(f"strip height {sh} exceeds MAX_STRIP_ROWS {MAX_STRIP_ROWS}")
 
-            args_buf = bytearray(ARGS_STRUCT.pack(w, sh, idx, 0, 0, 0))
+            args_buf = bytearray(ARGS_STRUCT.pack(w, sh, idx, 0))
             dpu.copy("mram_buf", args_buf, offset=MRAM_ARGS_OFFSET)
 
             slice_buf = bytearray(sh * img_stride)
